@@ -1,0 +1,25 @@
+# drone-courier
+
+Delivery drone project. Simulation first, hardware later.
+
+## Targets
+
+| Phase | Payload | Range (one way) | Vehicle |
+|---|---|---|---|
+| 1 | 0.5-1 kg | 3-5 km | Quadcopter, under 4 kg total |
+| 2 | 2-3 kg | ~10 km | Hexacopter |
+| 3 | 1-2 kg | 50+ km | VTOL fixed-wing |
+
+## Run the simulator
+
+Requires Docker only.
+
+    docker compose up --build
+
+The first build takes a while (it compiles ArduPilot). The simulated drone
+then listens for MAVLink on `tcp://localhost:5760`.
+
+## Layout
+
+- `sim/` - ArduPilot SITL container
+- `missions/` - mission scripts

@@ -1,0 +1,9 @@
+services:
+  sitl:
+    build: ./sim
+    ports:
+      - "5760:5760"   # MAVLink over TCP (QGroundControl / mission scripts connect here)
+    environment:
+      SITL_HOME: "41.0250,29.1000,100,0"   # lat,lon,alt(m),heading
+    stdin_open: true
+    tty: true
