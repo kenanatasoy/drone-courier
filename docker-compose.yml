@@ -7,3 +7,12 @@ services:
       SITL_HOME: "41.0250,29.1000,100,0"   # lat,lon,alt(m),heading
     stdin_open: true
     tty: true
+
+  # One-shot mission runner: docker compose run --rm mission
+  mission:
+    build: ./missions
+    profiles: ["mission"]
+    depends_on:
+      - sitl
+    volumes:
+      - ./missions:/app
