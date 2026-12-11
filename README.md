@@ -19,6 +19,14 @@ Requires Docker only.
 The first build takes a while (it compiles ArduPilot). The simulated drone
 then listens for MAVLink on `tcp://localhost:5760`.
 
+## Run the delivery mission
+
+    docker compose run --rm --build mission
+
+Takes off, flies 500 m to the drop point, descends, releases the payload,
+returns home and lands. On Windows, `run-mission.bat` does the same and
+writes the output to `logs/mission.log`.
+
 ## Layout
 
 - `sim/` - ArduPilot SITL container

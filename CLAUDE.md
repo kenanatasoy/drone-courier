@@ -15,7 +15,9 @@ Reply to him in Turkish, short and direct, one step at a time.
 - Simulator works: `docker compose up --build` builds ArduCopter SITL (stable branch) and it listens on tcp 5760. First build takes ~40 min.
 - `start-sim.bat` builds + starts detached, output in `logs/build.log`. `check-sim.bat` writes container status to `logs/status.log`.
 - Repo: github.com/kenanatasoy/drone-courier (private). The Windows folder C:\Users\USER\projects\drone-courier holds the same files but is not yet a git clone.
+- First mission works in SITL: `missions/delivery.py` (pymavlink) takes off to 30 m, flies 500 m, descends to 5 m, releases payload (servo 9), climbs, RTL, lands at home. ~4 min. Run with `docker compose run --rm --build mission` (`run-mission.bat` on Windows, output in `logs/mission.log`). Tunable via env vars at the top of the script.
 
 ## Next steps
-1. Connect QGroundControl to tcp://localhost:5760.
-2. First autonomous mission script in `missions/`: takeoff, fly to a waypoint, drop, return.
+1. Connect QGroundControl to SITL to watch flights on a map (SITL serves one TCP client on 5760; add a second MAVLink output for it).
+2. Failsafes: geofence, low-battery RTL, link-loss behaviour, wind in the simulation.
+3. Payload weight and battery/range model for the Phase 1 airframe.
