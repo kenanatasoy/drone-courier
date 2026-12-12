@@ -26,7 +26,8 @@ ENV PATH="/home/ardupilot/.local/bin:${PATH}"
 
 RUN ./waf configure --board sitl && ./waf copter
 
+# serial0 "tcp:0" (no ":wait"): the simulation starts without waiting for a client.
 # lat,lon,alt(m),heading - overridden from docker-compose.yml
 ENV SITL_HOME="41.0250,29.1000,100,0"
 EXPOSE 5760
-CMD ["bash", "-c", "build/sitl/bin/arducopter --model quad --speedup 1 --home ${SITL_HOME} --defaults Tools/autotest/default_params/copter.parm -I0"]
+CMD ["bash", "-c", "build/sitl/bin/arducopter --model quad --speedup 1 --home ${SITL_HOME} --defaults Tools/autotest/default_params/copter.parm --serial0 tcp:0 -I0"]
