@@ -35,4 +35,4 @@ Reply to him in Turkish, short and direct, one step at a time.
 
 ## Next steps
 1. Wait for SHGM's answer: Kenan filed a CIMER information request (Bilgi Edinme, no. (number removed), 2026-12-12, addressed to the Ministry of Transport for SHGM) asking about software certification for a self-built ArduPilot drone, the compliance module, R&D test flights, remote ID and whether supervised pre-programmed flight counts as autonomous. The reply comes to email and shows under "Basvurularim" on cimer.gov.tr.
-2. Hardware shortlist for Phase 1 matching the model (frame, motors, ESC, 6S battery, flight controller, remote ID module); buy nothing until step 1 is answered.
+2. Hardware: `hardware/phase1-plan.md` has the make-or-buy split, propulsion and battery choice (T-Motor MN4010 KV370 + 15x5 on 6S, 6S2P Molicel P50B), a mass budget (2.58 kg empty, 3.58 kg with 1 kg payload) and the DIY frame geometry. Planning assumes a 3D printer and soldering station are available (Kenan said to plan as if he has them). Still open: prices/availability in Turkiye, then re-run the range tests with the real figures. Buy nothing until step 1 is answered.
