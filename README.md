@@ -27,6 +27,15 @@ Takes off, flies 500 m to the drop point, descends, releases the payload,
 returns home and lands. On Windows, `run-mission.bat` does the same and
 writes the output to `logs/mission.log`.
 
+## Range test
+
+    docker compose run --rm --build -e DROP_NORTH_M=5000 -e SIM_SPEEDUP=5 mission
+
+Flies 5 km out and back on the estimated Phase 1 airframe
+(`sim/courier-quad.json`) and prints time and battery use. Add
+`-e WIND_MS=8 -e WIND_DIR_DEG=0` for a headwind on the way out.
+On Windows: `run-range-test.bat` (output in `logs/range.log`).
+
 ## Test the failsafes
 
     docker compose run --rm --build mission python failsafe_test.py

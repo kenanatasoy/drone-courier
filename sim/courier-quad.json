@@ -1,0 +1,32 @@
+# Phase 1 courier quad, SITL frame model (estimates, no hardware yet).
+# 15 inch props, 6S 10 Ah pack, 1 kg payload on board.
+
+{
+    # total vehicle mass including payload, kg
+    "mass" : 3.7,
+
+    # motor-to-motor diagonal, m
+    "diagonal_size" : 0.65,
+
+    # forward flight reference point, used to estimate drag and hover power:
+    # 14 m/s at 30 degrees lean, drawing about 430 W
+    "refSpd" : 14.0,
+    "refAngle" : 30.0,
+    "refVoltage" : 22.2,
+    "refCurrent" : 19.4,
+    "refAlt" : 100,
+    "refTempC" : 20,
+    "refBatRes" : 0.02,
+
+    # full battery voltage (6S)
+    "maxVoltage" : 25.2,
+
+    # battery capacity, Ah
+    "battCapacityAh" : 10,
+
+    # total disc area of 4 x 15 inch props, sq m
+    "disc_area" : 0.454,
+
+    # number of motors
+    "num_motors" : 4
+}
