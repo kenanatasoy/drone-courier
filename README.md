@@ -34,7 +34,8 @@ writes the output to `logs/mission.log`.
 Flies 5 km out and back on the estimated Phase 1 airframe
 (`sim/courier-quad.json`) and prints time and battery use. Add
 `-e WIND_MS=8 -e WIND_DIR_DEG=0` for a headwind on the way out.
-On Windows: `run-range-test.bat` (output in `logs/range.log`).
+On Windows: `run-range-test.bat` (output in `logs/range.log`) and
+`run-range-wind-test.bat` (8 m/s headwind, output in `logs/range-wind.log`).
 
 ## Test the failsafes
 
