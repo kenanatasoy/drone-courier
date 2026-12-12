@@ -27,6 +27,16 @@ Takes off, flies 500 m to the drop point, descends, releases the payload,
 returns home and lands. On Windows, `run-mission.bat` does the same and
 writes the output to `logs/mission.log`.
 
+## Test the failsafes
+
+    docker compose run --rm --build mission python failsafe_test.py
+
+Flies three short scenarios and checks that the drone reacts on its own:
+geofence breach, ground-station link loss, low battery. Close QGroundControl
+first, otherwise the link-loss test is skipped. On Windows:
+`run-failsafe-test.bat` (output in `logs/failsafe.log`). The safety settings
+themselves live in `sim/courier.parm`.
+
 ## Layout
 
 - `sim/` - ArduPilot SITL container

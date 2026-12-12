@@ -1,0 +1,22 @@
+# Safety defaults for the courier drone, loaded by SITL on a fresh start.
+# Voltages match the simulated 3S pack; revisit for the real battery.
+
+# Geofence: cylinder around home. Breach -> RTL (or land if RTL is not possible).
+FENCE_ENABLE     1
+FENCE_TYPE       3
+FENCE_RADIUS     5500
+FENCE_ALT_MAX    120
+FENCE_ACTION     1
+
+# Battery: low -> return home, critical -> land where it is.
+BATT_LOW_VOLT    10.5
+BATT_FS_LOW_ACT  2
+BATT_CRT_VOLT    9.6
+BATT_FS_CRT_ACT  1
+
+# Ground-station link lost for 5 s -> return home.
+FS_GCS_ENABLE    1
+FS_GCS_TIMEOUT   5
+
+# Return altitude (cm)
+RTL_ALT          3000
