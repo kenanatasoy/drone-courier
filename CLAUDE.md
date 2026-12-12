@@ -22,9 +22,11 @@ Reply to him in Turkish, short and direct, one step at a time.
 - The battery test ends by rebooting the simulated flight controller; not yet checked that SITL comes back cleanly inside the container after that. If the next run cannot connect, restart the `sitl` container.
 - Airframe model (estimates, no hardware yet): `sim/courier-quad.json` = 3.7 kg with payload, 650 mm, 15" props, 6S 10 Ah (~220 Wh), ~430 W hover; loaded with `--model quad:courier-quad.json` (must sit in the SITL working dir; an absolute path or a comment-free file failed to load). `sim/courier.parm` holds 6S battery failsafes (low 21.0 V or 20 % -> RTL, critical 19.8 V or 10 % -> land) and 12 m/s cruise.
 - Range test (2026-12-12, no wind, payload carried both ways): 5 km out + 5 km back = 10 km in 18.5 min, 5.9 Ah used, 40 % left. `run-range-test.bat` / `docker compose run --rm --build -e DROP_NORTH_M=5000 -e SIM_SPEEDUP=5 mission`, output in `logs/range.log`. `delivery.py` also takes WIND_MS / WIND_DIR_DEG.
-- Not re-run since the 6S change: `failsafe_test.py` (its battery scenario now uses 20.4 V).
+- Range test with wind (2026-12-12): 8 m/s headwind outbound, same 10 km: 21.0 min, 7.0 Ah used, 30 % left (low-battery RTL triggers at 20 %). `run-range-wind-test.bat`, output in `logs/range-wind.log`.
+- Failsafe tests re-run on the 6S model (2026-12-12): all PASS. In the battery scenario the drone flew home on the low stage, then the critical stage (LAND) took over about 3 m above the home point; that counts as a pass as long as it lands within 5 m of home. All `run-*.bat` test scripts restart the `sitl` container first so the battery starts full.
+- Regulation (searched 2026-12-12, news reports only, official text not read yet): a new SHT-IHA took effect on 30 July 2026. Pilot licences are now P0 (amateur) / P1 (commercial) / P2 (advanced); flights in green zones need no permit; registration and permits go through the IHATTYS system; geofencing, remote identification and software certification are reported as mandatory; UAV corridors are planned for long-range/autonomous flights. Existing licences are valid through a transition until 31 July 2027. What this means for a self-built drone has to be checked in the official text before buying hardware.
 
 ## Next steps
-1. Range test with wind (e.g. WIND_MS=8 headwind outbound) and re-run the failsafe tests on the 6S model.
-2. Hardware shortlist for Phase 1 matching the model (frame, motors, ESC, 6S battery, flight controller), then replace the estimates in `sim/courier-quad.json` with real figures.
-3. Turkish regulation check before buying (SHGM registration class for a sub-4 kg drone).
+1. Read the official SHT-IHA (2026) for self-built drones: registration, remote ID, licence level needed.
+2. Hardware shortlist for Phase 1 matching the model (frame, motors, ESC, 6S battery, flight controller, remote ID module), then replace the estimates in `sim/courier-quad.json` with real figures.
+3. Make the Windows folder a git clone of the repo (currently synced by hand from the chat session).

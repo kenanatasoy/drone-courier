@@ -18,7 +18,8 @@ CONNECTION = os.environ.get("MAV_CONNECTION", "tcp:sitl:5760")
 ALT = 30.0
 TEST_FENCE_RADIUS = 200.0     # metres, only during the fence test
 TRIGGER_DISTANCE = 150.0      # metres from home where link/battery failures are injected
-LOW_BATTERY_VOLTS = 20.4      # simulated pack voltage: below BATT_LOW_VOLT, above BATT_CRT_VOLT
+LOW_BATTERY_VOLTS = 20.8      # simulated pack voltage; sags ~0.5 V under load, so it lands
+                              # between BATT_LOW_VOLT (21.0) and BATT_CRT_VOLT (19.8)
 FULL_BATTERY_VOLTS = 25.2
 FAILSAFE_MODES = ("RTL", "LAND", "SMART_RTL")
 
@@ -50,11 +51,13 @@ def expect_failsafe(d, timeout, what):
     return d.mode_name(), took
 
 
-def finish(d, home, mode):
+def finish(d, home):
+    """Wait for the landing. Returns (mode landed in, metres from home)."""
     off = d.wait_landed(*home)
+    mode = d.mode_name()
     if mode == "RTL" and off > 5:
         fail(f"RTL ended {off:.1f} m from home")
-    return off
+    return mode, off
 
 
 def test_fence(d):
@@ -77,7 +80,7 @@ def test_fence(d):
         log("fence shrinks to 100 m: vehicle is now outside it")
         d.set_param("FENCE_RADIUS", 100)
         mode, took = expect_failsafe(d, 30, "fence")
-        finish(d, home, mode)
+        finish(d, home)
         return f"outside target refused; breach -> {mode} after {took:.0f} s"
     finally:
         d.set_param("FENCE_RADIUS", operational)
@@ -95,7 +98,7 @@ def test_link(d):
         mode, took = expect_failsafe(d, 30, "link loss")
     finally:
         d.send_heartbeats = True
-    finish(d, home, mode)
+    finish(d, home)
     return f"{mode} {took:.0f} s after the link went silent"
 
 
@@ -109,13 +112,18 @@ def test_battery(d):
         d.sleep(3)
         log(f"battery reads {d.volts:.2f} V")
         mode, took = expect_failsafe(d, 60, "battery")
-        finish(d, home, mode)
+        landed_in, off = finish(d, home)
     finally:
         d.set_param("SIM_BATT_VOLTAGE", FULL_BATTERY_VOLTS)
     # the battery failsafe stays latched until reboot
     log("rebooting the simulated flight controller")
     d.command(mavutil.mavlink.MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN, 1)
-    return f"{mode} {took:.0f} s after the voltage dropped"
+    # The simulated pack keeps draining, so the critical stage (LAND) may take over
+    # during the final descent. What matters is that the vehicle made it home first.
+    if off > 5:
+        fail(f"{mode}, then {landed_in}: landed {off:.0f} m from home")
+    detail = f"{mode} {took:.0f} s after the voltage dropped, landed {off:.1f} m from home"
+    return detail if landed_in == mode else detail + f" (critical stage took over: {landed_in})"
 
 
 SCENARIOS = {"fence": test_fence, "link": test_link, "battery": test_battery}  # battery last
