@@ -9,7 +9,7 @@ EARTH_R = 6378137.0
 T0 = time.time()
 
 _WATCHED = ["HEARTBEAT", "GLOBAL_POSITION_INT", "GPS_RAW_INT", "COMMAND_ACK",
-            "PARAM_VALUE", "STATUSTEXT", "SYS_STATUS"]
+            "PARAM_VALUE", "STATUSTEXT", "SYS_STATUS", "BATTERY_STATUS"]
 
 
 class MissionError(Exception):
@@ -41,7 +41,15 @@ class Drone:
 
     def __init__(self, url):
         log(f"connecting to {url}")
-        self.m = mavutil.mavlink_connection(url, source_system=255)
+        self.m = None
+        end = time.time() + 90
+        while self.m is None:
+            try:
+                self.m = mavutil.mavlink_connection(url, source_system=255)
+            except OSError as e:
+                if time.time() > end:
+                    fail(f"cannot connect: {e}")
+                time.sleep(3)
         self.sysid = None
         self.mode = None
         self.armed = False
@@ -49,6 +57,10 @@ class Drone:
         self.gps_fix = 0
         self.volts = None            # battery voltage
         self.batt_pct = None         # battery remaining, percent
+        self.mah = None              # battery consumed, mAh
+        self.amps = None             # battery current, A
+        self.boot_ms = 0             # vehicle clock (simulated time in SITL)
+        self._sim_restore = {}
         self.sats = 0
         self.other_gcs = False       # another ground station (e.g. QGroundControl) is connected
         self.send_heartbeats = True  # the vehicle's GCS failsafe watches these
@@ -84,7 +96,7 @@ class Drone:
             if self.send_heartbeats:
                 self.m.mav.heartbeat_send(mavutil.mavlink.MAV_TYPE_GCS,
                                           mavutil.mavlink.MAV_AUTOPILOT_INVALID, 0, 0, 0)
-            time.sleep(1)
+            time.sleep(0.2)  # 5 Hz, so the link also survives a sped-up simulation
 
     def poll(self, timeout=1.0):
         """Read one message and fold it into the vehicle state."""
@@ -101,12 +113,16 @@ class Drone:
         elif kind == "GLOBAL_POSITION_INT":
             self.lat, self.lon = msg.lat / 1e7, msg.lon / 1e7
             self.alt = msg.relative_alt / 1000.0
+            self.boot_ms = msg.time_boot_ms
             self._pos_stamp = time.time()
         elif kind == "GPS_RAW_INT":
             self.gps_fix, self.sats = msg.fix_type, msg.satellites_visible
         elif kind == "SYS_STATUS":
             self.volts = msg.voltage_battery / 1000.0
             self.batt_pct = msg.battery_remaining
+        elif kind == "BATTERY_STATUS":
+            self.mah = msg.current_consumed
+            self.amps = msg.current_battery / 100.0
         elif kind == "STATUSTEXT":
             if not msg.text.startswith("Arm: "):  # repeated on every arming attempt
                 log(f"  vehicle: {msg.text}")
@@ -130,6 +146,24 @@ class Drone:
 
     def distance_to(self, lat, lon):
         return distance_m(self.lat, self.lon, lat, lon)
+
+    def battery(self):
+        return f"{self.volts:.1f} V, {self.batt_pct}% left, {self.mah} mAh used"
+
+    # --- simulation settings (SITL only) --------------------------------
+
+    def sim_set(self, name, value, normal):
+        """Change a SIM_* parameter and remember what to restore it to."""
+        self._sim_restore.setdefault(name, normal)
+        self.set_param(name, value)
+
+    def sim_restore(self):
+        for name, normal in self._sim_restore.items():
+            try:
+                self.set_param(name, normal)
+            except MissionError:
+                log(f"could not restore {name}")
+        self._sim_restore = {}
 
     # --- commands -------------------------------------------------------
 

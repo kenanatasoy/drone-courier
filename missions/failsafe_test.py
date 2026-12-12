@@ -18,7 +18,8 @@ CONNECTION = os.environ.get("MAV_CONNECTION", "tcp:sitl:5760")
 ALT = 30.0
 TEST_FENCE_RADIUS = 200.0     # metres, only during the fence test
 TRIGGER_DISTANCE = 150.0      # metres from home where link/battery failures are injected
-LOW_BATTERY_VOLTS = 10.2      # simulated pack voltage: below BATT_LOW_VOLT, above BATT_CRT_VOLT
+LOW_BATTERY_VOLTS = 20.4      # simulated pack voltage: below BATT_LOW_VOLT, above BATT_CRT_VOLT
+FULL_BATTERY_VOLTS = 25.2
 FAILSAFE_MODES = ("RTL", "LAND", "SMART_RTL")
 
 
@@ -110,7 +111,7 @@ def test_battery(d):
         mode, took = expect_failsafe(d, 60, "battery")
         finish(d, home, mode)
     finally:
-        d.set_param("SIM_BATT_VOLTAGE", 12.6)
+        d.set_param("SIM_BATT_VOLTAGE", FULL_BATTERY_VOLTS)
     # the battery failsafe stays latched until reboot
     log("rebooting the simulated flight controller")
     d.command(mavutil.mavlink.MAV_CMD_PREFLIGHT_REBOOT_SHUTDOWN, 1)

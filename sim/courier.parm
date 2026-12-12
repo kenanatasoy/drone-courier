@@ -1,5 +1,5 @@
-# Safety defaults for the courier drone, loaded by SITL on a fresh start.
-# Voltages match the simulated 3S pack; revisit for the real battery.
+# Defaults for the courier drone, loaded by SITL on a fresh start.
+# Airframe assumptions live in courier-quad.json (3.7 kg with payload, 6S 10 Ah pack).
 
 # Geofence: cylinder around home. Breach -> RTL (or land if RTL is not possible).
 FENCE_ENABLE     1
@@ -8,11 +8,20 @@ FENCE_RADIUS     5500
 FENCE_ALT_MAX    120
 FENCE_ACTION     1
 
-# Battery: low -> return home, critical -> land where it is.
-BATT_LOW_VOLT    10.5
+# Battery (6S, 10 Ah): low -> return home, critical -> land where it is.
+# Low = 3.5 V/cell or 20 % left, critical = 3.3 V/cell or 10 % left.
+BATT_CAPACITY    10000
+BATT_LOW_VOLT    21.0
+BATT_LOW_MAH     2000
 BATT_FS_LOW_ACT  2
-BATT_CRT_VOLT    9.6
+BATT_CRT_VOLT    19.8
+BATT_CRT_MAH     1000
 BATT_FS_CRT_ACT  1
+MOT_BAT_VOLT_MAX 25.2
+MOT_BAT_VOLT_MIN 19.8
+
+# Cruise speed (cm/s)
+WPNAV_SPEED      1200
 
 # Ground-station link lost for 5 s -> return home.
 FS_GCS_ENABLE    1

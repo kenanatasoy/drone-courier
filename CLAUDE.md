@@ -20,9 +20,11 @@ Reply to him in Turkish, short and direct, one step at a time.
 - Failsafes configured in `sim/courier.parm` (loaded as SITL defaults) and verified by `missions/failsafe_test.py` (2026-12-12, all PASS): geofence (5.5 km radius, 120 m ceiling; targets outside are refused, a breach -> RTL), ground-station link loss (RTL after 5 s), low battery (RTL; critical -> land). Run: `docker compose run --rm --build mission python failsafe_test.py [fence link battery]` (`run-failsafe-test.bat` on Windows, output in `logs/failsafe.log`, ~7 min). The link test is skipped while QGroundControl is connected (its heartbeats keep the link alive).
 - Mission scripts share `missions/drone.py` (state via `poll()`, heartbeat thread). Scripts must keep sending heartbeats or the GCS failsafe triggers.
 - The battery test ends by rebooting the simulated flight controller; not yet checked that SITL comes back cleanly inside the container after that. If the next run cannot connect, restart the `sitl` container.
-- Observation: the default SITL battery was at 36% after about four short flights; the simulated pack is far too small for the 3-5 km target.
+- Airframe model (estimates, no hardware yet): `sim/courier-quad.json` = 3.7 kg with payload, 650 mm, 15" props, 6S 10 Ah (~220 Wh), ~430 W hover; loaded with `--model quad:courier-quad.json` (must sit in the SITL working dir; an absolute path or a comment-free file failed to load). `sim/courier.parm` holds 6S battery failsafes (low 21.0 V or 20 % -> RTL, critical 19.8 V or 10 % -> land) and 12 m/s cruise.
+- Range test (2026-12-12, no wind, payload carried both ways): 5 km out + 5 km back = 10 km in 18.5 min, 5.9 Ah used, 40 % left. `run-range-test.bat` / `docker compose run --rm --build -e DROP_NORTH_M=5000 -e SIM_SPEEDUP=5 mission`, output in `logs/range.log`. `delivery.py` also takes WIND_MS / WIND_DIR_DEG.
+- Not re-run since the 6S change: `failsafe_test.py` (its battery scenario now uses 20.4 V).
 
 ## Next steps
-1. Payload weight and battery/range model for the Phase 1 airframe (SIM_BATT_CAP_AH, frame mass), then battery voltages in `sim/courier.parm` for the real pack.
-2. Longer mission: 3-5 km leg (Phase 1 range target), with wind in the simulation.
-3. Hardware shortlist for Phase 1 (frame, motors, ESC, battery, flight controller).
+1. Range test with wind (e.g. WIND_MS=8 headwind outbound) and re-run the failsafe tests on the 6S model.
+2. Hardware shortlist for Phase 1 matching the model (frame, motors, ESC, 6S battery, flight controller), then replace the estimates in `sim/courier-quad.json` with real figures.
+3. Turkish regulation check before buying (SHGM registration class for a sub-4 kg drone).
