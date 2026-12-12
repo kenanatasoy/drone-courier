@@ -34,5 +34,5 @@ Reply to him in Turkish, short and direct, one step at a time.
   - Consequence: the simulation work is unaffected. Flying the real Phase 1 drone the way the missions are written (autonomous, cargo, 5 km) needs P2 + authorization + certified software. Do not buy hardware before the certification question is answered.
 
 ## Next steps
-1. Ask SHGM how a self-built ArduPilot drone gets software certification / an R&D test-flight permission (Kenan decides whether to write to them).
+1. Wait for SHGM's answer: Kenan filed a CIMER information request (Bilgi Edinme, no. (number removed), 2026-12-12, addressed to the Ministry of Transport for SHGM) asking about software certification for a self-built ArduPilot drone, the compliance module, R&D test flights, remote ID and whether supervised pre-programmed flight counts as autonomous. The reply comes to email and shows under "Basvurularim" on cimer.gov.tr.
 2. Hardware shortlist for Phase 1 matching the model (frame, motors, ESC, 6S battery, flight controller, remote ID module); buy nothing until step 1 is answered.
