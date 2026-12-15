@@ -230,7 +230,9 @@ class Drone:
             if self.command(mavutil.mavlink.MAV_CMD_COMPONENT_ARM_DISARM, 1) \
                     == mavutil.mavlink.MAV_RESULT_ACCEPTED:
                 log("armed")
-                self.sleep(2)  # let the motors spool up before takeoff
+                # Take off promptly: the autopilot disarms after DISARM_DELAY (10 s of
+                # simulated time) on the ground, and a sped-up simulation gets there fast.
+                self.sleep(0.3)
                 return
             self.sleep(3)
         fail("pre-arm checks never passed")
