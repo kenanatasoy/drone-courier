@@ -9,7 +9,7 @@ EARTH_R = 6378137.0
 T0 = time.time()
 
 _WATCHED = ["HEARTBEAT", "GLOBAL_POSITION_INT", "GPS_RAW_INT", "COMMAND_ACK",
-            "PARAM_VALUE", "STATUSTEXT", "SYS_STATUS", "BATTERY_STATUS"]
+            "PARAM_VALUE", "STATUSTEXT", "SYS_STATUS", "BATTERY_STATUS", "SIMSTATE"]
 
 
 class MissionError(Exception):
@@ -54,6 +54,7 @@ class Drone:
         self.mode = None
         self.armed = False
         self.lat = self.lon = self.alt = self.alt_amsl = None
+        self.true_lat = self.true_lon = None   # SITL only: real position, not the estimate
         self.gps_fix = 0
         self.volts = None            # battery voltage
         self.batt_pct = None         # battery remaining, percent
@@ -118,6 +119,8 @@ class Drone:
             self._pos_stamp = time.time()
         elif kind == "GPS_RAW_INT":
             self.gps_fix, self.sats = msg.fix_type, msg.satellites_visible
+        elif kind == "SIMSTATE":
+            self.true_lat, self.true_lon = msg.lat / 1e7, msg.lng / 1e7
         elif kind == "SYS_STATUS":
             self.volts = msg.voltage_battery / 1000.0
             self.batt_pct = msg.battery_remaining
