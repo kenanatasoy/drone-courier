@@ -29,3 +29,17 @@ FS_GCS_TIMEOUT   5
 
 # Return altitude (cm)
 RTL_ALT          3000
+
+# Downward rangefinder (LiDAR on the real drone; simulated here).
+RNGFND1_TYPE     100
+RNGFND1_ORIENT   25
+RNGFND1_MIN      0.2
+RNGFND1_MAX      40
+
+# Precision landing on a ground marker seen by a downward camera.
+# In SITL the marker is simulated (SIM_PLD_*, placed by the mission script).
+# On hardware PLND_TYPE becomes the real sensor type. TYPE needs a restart to change.
+PLND_ENABLED     1
+PLND_TYPE        4
+PLND_EST_TYPE    1
+PLND_STRICT      1
