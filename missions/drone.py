@@ -53,7 +53,7 @@ class Drone:
         self.sysid = None
         self.mode = None
         self.armed = False
-        self.lat = self.lon = self.alt = None
+        self.lat = self.lon = self.alt = self.alt_amsl = None
         self.gps_fix = 0
         self.volts = None            # battery voltage
         self.batt_pct = None         # battery remaining, percent
@@ -113,6 +113,7 @@ class Drone:
         elif kind == "GLOBAL_POSITION_INT":
             self.lat, self.lon = msg.lat / 1e7, msg.lon / 1e7
             self.alt = msg.relative_alt / 1000.0
+            self.alt_amsl = msg.alt / 1000.0
             self.boot_ms = msg.time_boot_ms
             self._pos_stamp = time.time()
         elif kind == "GPS_RAW_INT":
@@ -201,6 +202,14 @@ class Drone:
                     log(f"param {name} = {value:g}")
                     return
         fail(f"could not set {name}")
+
+    def set_home(self, lat, lon, alt_amsl):
+        """Pin the home point. ArduCopter moves home to wherever it is armed, so a
+        mission that lands and re-arms away from base must set it back before RTL."""
+        if not self.command_ok(mavutil.mavlink.MAV_CMD_DO_SET_HOME, 0, 0, 0, 0,
+                               lat, lon, alt_amsl, attempts=3, what="set home"):
+            fail("could not set home")
+        log(f"home set back to {lat:.6f},{lon:.6f}")
 
     def set_mode(self, name):
         mode_id = self.mode_ids[name]

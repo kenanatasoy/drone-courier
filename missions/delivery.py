@@ -53,7 +53,7 @@ def place_sim_marker(d, lat, lon):
 
 def fly(d):
     d.wait_gps()
-    home_lat, home_lon = d.lat, d.lon
+    home_lat, home_lon, home_amsl = d.lat, d.lon, d.alt_amsl
     drop_lat, drop_lon = offset(home_lat, home_lon, DROP_NORTH, DROP_EAST)
     leg = distance_m(home_lat, home_lon, drop_lat, drop_lon)
     log(f"home {home_lat:.6f},{home_lon:.6f}  drop point {drop_lat:.6f},{drop_lon:.6f} "
@@ -104,9 +104,12 @@ def fly(d):
     d.set_mode("GUIDED")
     d.arm()
     d.takeoff(CRUISE_ALT)
+    d.set_home(home_lat, home_lon, home_amsl)   # re-arming moved home to the drop point
     d.set_mode("RTL")
     log("returning home")
-    d.wait_landed(home_lat, home_lon, timeout=1800)
+    off = d.wait_landed(home_lat, home_lon, timeout=1800)
+    if off > 5:
+        raise MissionError(f"landed {off:.1f} m from home instead of at home")
     log(f"battery after landing: {d.battery()}")
 
     minutes = (d.boot_ms - start_ms) / 60000.0
