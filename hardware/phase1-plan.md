@@ -1,7 +1,7 @@
 # Phase 1 hardware plan (nothing bought yet)
 
 Planning assumption: a 3D printer and a soldering station are available.
-Do not order anything until SHGM answers CIMER request (number removed).
+Do not order anything until the SHGM software-certification question is answered.
 
 Figures marked (est.) are estimates; the rest come from manufacturer data
 checked on 2026-12-12.
