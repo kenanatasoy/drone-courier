@@ -23,7 +23,7 @@ then listens for MAVLink on `tcp://localhost:5760`.
 
     docker compose run --rm --build mission
 
-Takes off, flies 500 m to the drop point, descends, releases the payload,
+Takes off, flies 500 m to the drop point, lands on the marker, releases the payload,
 returns home and lands. On Windows, `run-mission.bat` does the same and
 writes the output to `logs/mission.log`.
 
