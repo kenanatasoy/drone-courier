@@ -27,6 +27,12 @@ Takes off, flies 500 m to the drop point, descends, releases the payload,
 returns home and lands. On Windows, `run-mission.bat` does the same and
 writes the output to `logs/mission.log`.
 
+## Precision landing test
+
+On Windows: `run-precland-test.bat` (output in `logs/precland.log`). Flies a
+300 m delivery twice, with precision landing off and on, and prints how far
+from the landing marker the drone touched down.
+
 ## Range test
 
     docker compose run --rm --build -e DROP_NORTH_M=5000 -e SIM_SPEEDUP=5 mission
