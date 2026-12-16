@@ -43,3 +43,16 @@ PLND_ENABLED     1
 PLND_TYPE        4
 PLND_EST_TYPE    1
 PLND_STRICT      1
+
+# Downward optical flow camera (simulated here; FLOW_TYPE needs a restart to change).
+# Its velocity is fused alongside GPS all the time (EK3_SRC_OPTIONS 1), so if GPS
+# is lost the EKF keeps a velocity reference instead of guessing.
+# Source set 2 = no GPS: flow for horizontal velocity, baro for height, compass for yaw.
+FLOW_TYPE        10
+SIM_FLOW_ENABLE  1
+EK3_SRC_OPTIONS  1
+EK3_SRC2_POSXY   0
+EK3_SRC2_VELXY   5
+EK3_SRC2_POSZ    1
+EK3_SRC2_VELZ    0
+EK3_SRC2_YAW     1

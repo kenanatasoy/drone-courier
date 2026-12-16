@@ -9,6 +9,9 @@ autopilot's own estimate is exactly what goes wrong without GPS.
 Options (environment variables):
     WIND_MS       wind speed in m/s (default 0)
     WIND_DIR_DEG  direction the wind blows FROM, degrees (default 90 = from the east)
+    ON_GPS_LOSS   "rtl" (default): as soon as the GPS fix drops, switch the EKF to
+                  source set 2 (optical flow, no GPS) and return home, as an onboard
+                  companion script would. "none": do nothing, leave it to the autopilot.
 """
 import os
 import sys
@@ -21,6 +24,8 @@ ALT = 30.0
 LOSS_DISTANCE = 200.0
 WIND_MS = float(os.environ.get("WIND_MS", "0"))
 WIND_DIR = float(os.environ.get("WIND_DIR_DEG", "90"))
+ON_GPS_LOSS = os.environ.get("ON_GPS_LOSS", "rtl").lower()
+MAV_CMD_SET_EKF_SOURCE_SET = 42007
 
 
 def main():
@@ -57,10 +62,17 @@ def run(d):
     t0 = d.boot_ms
     modes = [(0.0, d.mode_name())]
     last = 0
+    reacted = ON_GPS_LOSS == "none"
 
     while d.armed:
         d.poll()
         t = (d.boot_ms - t0) / 1000.0
+        if not reacted and d.gps_fix < 3:
+            reacted = True
+            log(f"  {t:5.1f} s: GPS fix lost -> EKF source set 2 (optical flow), RTL")
+            if not d.command_ok(MAV_CMD_SET_EKF_SOURCE_SET, 2, what="EKF source set 2"):
+                log("  WARNING: source switch refused")
+            d.set_mode("RTL")
         if d.mode_name() != modes[-1][1]:
             modes.append((t, d.mode_name()))
             log(f"  {t:5.1f} s: autopilot switched to {d.mode_name()}")
@@ -80,6 +92,7 @@ def run(d):
     est_err = distance_m(d.lat, d.lon, d.true_lat, d.true_lon)
     log("--- result ---")
     log(f"wind              : {WIND_MS:g} m/s" + (f" from {WIND_DIR:g} deg" if WIND_MS else ""))
+    log(f"on GPS loss       : {ON_GPS_LOSS}")
     log(f"mode sequence     : " + " -> ".join(f"{m} ({tt:.0f} s)" for tt, m in modes))
     log(f"landed after      : {t:.0f} s without GPS")
     log(f"landing point     : {from_cut:.1f} m from where GPS was cut, {from_home:.1f} m from home")
