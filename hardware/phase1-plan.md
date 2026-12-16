@@ -17,7 +17,8 @@ checked on 2026-12-12.
 | Battery pack | Make later, buy first | 6S2P from 21700 cells needs a spot welder; start with a ready-made 6S pack |
 | Remote ID module | Make (if accepted) | ESP32 board with open-source remote-ID firmware; acceptance by SHGM unknown |
 | Mission and safety software | Done | This repo |
-| Flight controller, GPS, power module | Buy | Pixhawk-class board running ArduPilot |
+| Flight controller, GPS, power module | Buy | Pixhawk-class board running ArduPilot (needs a CAN port and an SD card for Lua scripts) |
+| Optical flow + LiDAR (GPS-loss fallback, precision landing height) | Buy | ARK Flow MR: PAA3905 flow + Broadcom AFBR-S50 LiDAR (typ. up to 50 m) on one DroneCAN board; printed downward-facing mount |
 | Motors, ESCs, propellers | Buy | Not practical or safe to make |
 | RC link, telemetry radio, charger | Buy | |
 
@@ -57,12 +58,28 @@ Printed structural parts: PETG, ASA or carbon-filled nylon. Not PLA (softens in 
 | Battery pack 6S2P | 950 | cells from datasheet, rest est. |
 | Flight controller, GPS, power module | 130 | est. |
 | RC receiver, telemetry radio, remote ID | 50 | est. |
+| Optical flow + LiDAR module, mount, CAN cable | 20 | est. (mass not published) |
 | Frame: tubes, plates, printed parts, landing gear, screws | 470 | est. |
 | Payload box and release | 120 | est. |
 | Wiring and connectors | 100 | est. |
-| **Empty weight** | **2580** | |
+| **Empty weight** | **2600** | |
 | Payload | 1000 | Phase 1 target |
-| **Take-off weight** | **3580** | under the 4 kg class limit, 420 g of margin |
+| **Take-off weight** | **3600** | under the 4 kg class limit, 400 g of margin |
+
+## GPS-loss sensors
+
+Tested in SITL on 2026-12-16: with optical flow fused alongside GPS and the onboard
+script `sim/scripts/gps-loss.lua`, a GPS cut 200 m out ends with the drone flying home
+and landing about 3 m from home (without it: uncontrolled landing 115-173 m away).
+
+- ARK Flow MR (DroneCAN). ArduPilot: CAN_P1_DRIVER 1, CAN_D1_PROTOCOL 1, FLOW_TYPE 6,
+  RNGFND1_TYPE 24, RNGFND1_MAX 50. Replaces the SITL values FLOW_TYPE 10 / RNGFND1_TYPE 100.
+- Cruise altitude must stay inside the LiDAR range (30 m cruise vs. typical 50 m).
+  Flow quality drops over water, uniform surfaces and at night; it is a fallback to
+  get home, not a replacement for GPS.
+- Copy `sim/scripts/gps-loss.lua` to APM/scripts on the flight controller's SD card, SCR_ENABLE 1.
+- Mount: centre of the bottom plate, lens clear of the payload box and landing gear,
+  set FLOW_POS_X/Y/Z to its offset from the centre of gravity.
 
 ## Frame geometry
 
@@ -81,3 +98,4 @@ charging bag. A spot welder only if the battery pack is built in-house.
 1. SHGM answer on software certification, remote ID and R&D test flights.
 2. Prices and availability in Turkiye (not checked yet).
 3. Re-run the range tests with the measured figures (3.6 kg, about 370 W hover) once parts are chosen.
+4. ARK Flow MR price and import route to Turkiye.

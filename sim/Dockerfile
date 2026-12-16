@@ -27,6 +27,7 @@ ENV PATH="/home/ardupilot/.local/bin:${PATH}"
 RUN ./waf configure --board sitl && ./waf copter
 
 COPY --chown=ardupilot:ardupilot courier.parm courier-quad.json ./
+COPY --chown=ardupilot:ardupilot scripts ./scripts
 
 # serial0 "tcp:0" (no ":wait"): the simulation starts without waiting for a client.
 # lat,lon,alt(m),heading - overridden from docker-compose.yml

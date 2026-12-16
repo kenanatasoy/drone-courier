@@ -9,9 +9,10 @@ autopilot's own estimate is exactly what goes wrong without GPS.
 Options (environment variables):
     WIND_MS       wind speed in m/s (default 0)
     WIND_DIR_DEG  direction the wind blows FROM, degrees (default 90 = from the east)
-    ON_GPS_LOSS   "rtl" (default): as soon as the GPS fix drops, switch the EKF to
-                  source set 2 (optical flow, no GPS) and return home, as an onboard
-                  companion script would. "none": do nothing, leave it to the autopilot.
+    ON_GPS_LOSS   "none" (default): the script does nothing; the onboard Lua script
+                  (sim/scripts/gps-loss.lua) must switch to optical flow and RTL.
+                  "rtl": the test itself switches the EKF source set and RTLs
+                  (companion-computer style, kept for comparison).
 """
 import os
 import sys
@@ -24,7 +25,7 @@ ALT = 30.0
 LOSS_DISTANCE = 200.0
 WIND_MS = float(os.environ.get("WIND_MS", "0"))
 WIND_DIR = float(os.environ.get("WIND_DIR_DEG", "90"))
-ON_GPS_LOSS = os.environ.get("ON_GPS_LOSS", "rtl").lower()
+ON_GPS_LOSS = os.environ.get("ON_GPS_LOSS", "none").lower()
 MAV_CMD_SET_EKF_SOURCE_SET = 42007
 
 
