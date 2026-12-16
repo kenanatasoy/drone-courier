@@ -56,3 +56,7 @@ EK3_SRC2_VELXY   5
 EK3_SRC2_POSZ    1
 EK3_SRC2_VELZ    0
 EK3_SRC2_YAW     1
+
+# Onboard scripts (sim/scripts -> ./scripts in SITL, APM/scripts on the SD card).
+# gps-loss.lua: GPS fix lost -> EKF source set 2 + RTL.
+SCR_ENABLE       1
