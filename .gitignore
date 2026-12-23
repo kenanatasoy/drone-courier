@@ -8,3 +8,6 @@ __pycache__/
 logs/
 *.tlog
 *.bin
+
+# Local project notes (not published)
+CLAUDE.md
